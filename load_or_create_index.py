@@ -6,6 +6,7 @@ Sinon → la crée via indexation.py
 
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import faiss
@@ -47,7 +48,7 @@ def load_index():
 def create_index():
     """Lance indexation.py pour créer la base."""
     print("⚙️  Base vectorielle introuvable → création en cours...")
-    result = subprocess.run(["python", "indexation.py"], check=True)
+    result = subprocess.run([sys.executable, "indexation.py"], check=True)
     if result.returncode == 0:
         print("✅ Base créée avec succès !\n")
     else:
