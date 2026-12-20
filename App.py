@@ -373,19 +373,19 @@ def appeler_agent2(patient_profile, question, model, index, chunks, client):
         )
 
     contexte = ""
-    for i, c in enumerate(chunks_rescores, 1):
+    for c in chunks_rescores:
         m = c["metadata"]
         contexte += (
-            f"\n--- Chunk {i} ---\n"
-            f"Médicament : {m['medicament']}\n"
-            f"Section    : {m['section']}\n"
-            f"Contenu    : {c['texte']}\n"
+            f"\n--- Extrait de la notice de {m['medicament']} "
+            f"(rubrique : {m['section']}) ---\n"
+            f"{c['texte']}\n"
         )
 
     prompt_user = (
         f"Profil patient :\n{json.dumps(patient_profile, ensure_ascii=False, indent=2)}\n\n"
         f"Question du patient : {question}\n\n"
-        f"Chunks pertinents de la base BDPM :{contexte}"
+        f"Extraits des notices officielles BDPM (à utiliser uniquement comme "
+        f"source d'information interne, ne jamais les citer tels quels) :{contexte}"
     )
 
     response = client.chat.completions.create(
