@@ -28,6 +28,14 @@ st.markdown("""
 html, body, [class*="css"] { font-family: 'DM Sans', sans-serif; }
 .stApp { background-color: #F0F4F8; }
 
+/* Largeur de lecture confortable, centrée */
+.block-container {
+    max-width: 880px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+    margin: 0 auto;
+}
+
 [data-testid="stSidebar"] {
     background: linear-gradient(160deg, #0A3D6B 0%, #1565C0 100%);
 }
@@ -113,63 +121,97 @@ html, body, [class*="css"] { font-family: 'DM Sans', sans-serif; }
 }
 
 /* Messages */
+.msg-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.6rem;
+    margin: 0.9rem 0;
+}
+.msg-row.user-row { justify-content: flex-end; }
+.msg-avatar {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    line-height: 1;
+    background: white;
+    box-shadow: 0 2px 8px rgba(10,61,107,0.12);
+}
+.msg-col { display: flex; flex-direction: column; max-width: 78%; }
+.msg-col.user-col { align-items: flex-end; }
 .msg-agent {
     background: #E8F0FE;
     border-left: 4px solid #1565C0;
-    border-radius: 0 12px 12px 12px;
-    padding: 0.9rem 1.2rem;
-    margin: 0.6rem 0;
-    max-width: 80%;
+    border-radius: 0 14px 14px 14px;
+    padding: 0.85rem 1.1rem;
     color: #1A2B4A;
     font-size: 0.95rem;
-    line-height: 1.6;
+    line-height: 1.65;
+    box-shadow: 0 1px 6px rgba(10,61,107,0.06);
 }
 .msg-user {
     background: #0A3D6B;
-    border-radius: 12px 0 12px 12px;
-    padding: 0.9rem 1.2rem;
-    margin: 0.6rem 0 0.6rem auto;
-    max-width: 75%;
+    border-radius: 14px 0 14px 14px;
+    padding: 0.85rem 1.1rem;
     color: white;
     font-size: 0.95rem;
-    line-height: 1.6;
-    text-align: right;
+    line-height: 1.65;
+    box-shadow: 0 1px 6px rgba(10,61,107,0.1);
 }
 .msg-system {
     background: #FFF8E1;
     border-left: 4px solid #F59E0B;
     border-radius: 0 12px 12px 12px;
     padding: 0.7rem 1rem;
-    margin: 0.4rem 0;
+    margin: 0.6rem 0;
     font-size: 0.85rem;
     color: #78550A;
 }
 .msg-warning {
     background: #FFF3F3;
     border-left: 4px solid #E53935;
-    border-radius: 0 12px 12px 12px;
-    padding: 0.9rem 1.2rem;
-    margin: 0.6rem 0;
-    font-size: 0.9rem;
+    border-radius: 0 14px 14px 14px;
+    padding: 0.85rem 1.1rem;
     color: #B71C1C;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    box-shadow: 0 1px 6px rgba(229,57,53,0.08);
 }
 .agent-label {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 600;
     color: #1565C0;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 0.2rem;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.3rem;
 }
 .user-label {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 600;
     color: #5A7A9A;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 0.2rem;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.3rem;
     text-align: right;
 }
+.score-pill {
+    display: inline-block;
+    margin-top: 0.5rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+.score-pill.high  { background: #E3F6E8; color: #1E7B34; }
+.score-pill.mid   { background: #FFF4DE; color: #8A5B00; }
+.score-pill.low   { background: #FFE9E9; color: #B71C1C; }
+[data-testid="stSidebar"] .score-pill.high { color: #1E7B34 !important; }
+[data-testid="stSidebar"] .score-pill.mid  { color: #8A5B00 !important; }
+[data-testid="stSidebar"] .score-pill.low  { color: #B71C1C !important; }
 
 /* Boutons */
 .stButton button {
@@ -179,15 +221,51 @@ html, body, [class*="css"] { font-family: 'DM Sans', sans-serif; }
     border-radius: 8px;
     font-family: 'DM Sans', sans-serif;
     font-weight: 500;
+    width: 100%;
+    padding: 0.55rem 0;
+    transition: background 0.15s ease;
 }
 .stButton button:hover { background: #1565C0; }
 
 hr { border: none; border-top: 1px solid #E0EAF4; margin: 1.2rem 0; }
 
-.etape-bar { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
-.etape { flex: 1; height: 4px; border-radius: 2px; background: #C5D8F0; }
-.etape.active { background: #1565C0; }
-.etape.done { background: #43A047; }
+/* Barre d'étapes */
+.etape-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.6rem;
+}
+.etape-step { display: flex; align-items: center; gap: 0.5rem; flex: 1; }
+.etape-dot {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: #C5D8F0;
+    color: white;
+}
+.etape-step.active .etape-dot { background: #1565C0; }
+.etape-step.done .etape-dot   { background: #43A047; }
+.etape-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #9AADC2;
+}
+.etape-step.active .etape-label,
+.etape-step.done .etape-label { color: #0A3D6B; }
+.etape-line {
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2px;
+    background: #C5D8F0;
+}
+.etape-line.done { background: #43A047; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -348,14 +426,18 @@ def render_sidebar():
 
         if st.session_state.dernier_score is not None:
             score = st.session_state.dernier_score
+            if score >= 0.50:
+                niveau, classe = "Fiable", "high"
+            elif score >= 0.30:
+                niveau, classe = "Acceptable", "mid"
+            else:
+                niveau, classe = "Peu fiable", "low"
             st.markdown("---")
             st.markdown("### 📊 Dernière recherche")
-            if score >= 0.50:
-                st.markdown(f"🟢 Score : **{score:.2f}** — Fiable")
-            elif score >= 0.30:
-                st.markdown(f"🟡 Score : **{score:.2f}** — Acceptable")
-            else:
-                st.markdown(f"🔴 Score : **{score:.2f}** — Peu fiable")
+            st.markdown(
+                f'<span class="score-pill {classe}">{score:.2f} · {niveau}</span>',
+                unsafe_allow_html=True
+            )
 
         if st.session_state.profil:
             st.markdown("---")
@@ -421,17 +503,37 @@ def render_messages():
         role    = msg["role"]
         content = msg["content"]
         if role == "agent1":
-            st.markdown('<div class="agent-label">🤖 Assistant — Collecte</div>', unsafe_allow_html=True)
-            st.markdown(f'<div class="msg-agent">{content}</div>', unsafe_allow_html=True)
+            st.markdown(
+                f'<div class="msg-row">'
+                f'<div class="msg-avatar">🩺</div>'
+                f'<div class="msg-col">'
+                f'<div class="agent-label">Assistant — Collecte</div>'
+                f'<div class="msg-agent">{content}</div>'
+                f'</div></div>',
+                unsafe_allow_html=True
+            )
         elif role == "agent2":
-            st.markdown('<div class="agent-label">💊 Assistant — Conseil</div>', unsafe_allow_html=True)
-            if "⚠️" in content:
-                st.markdown(f'<div class="msg-warning">{content}</div>', unsafe_allow_html=True)
-            else:
-                st.markdown(f'<div class="msg-agent">{content}</div>', unsafe_allow_html=True)
+            bulle_class = "msg-warning" if "⚠️" in content else "msg-agent"
+            st.markdown(
+                f'<div class="msg-row">'
+                f'<div class="msg-avatar">💊</div>'
+                f'<div class="msg-col">'
+                f'<div class="agent-label">Assistant — Conseil</div>'
+                f'<div class="{bulle_class}">{content}</div>'
+                f'</div></div>',
+                unsafe_allow_html=True
+            )
         elif role == "user":
-            st.markdown('<div class="user-label">Vous</div>', unsafe_allow_html=True)
-            st.markdown(f'<div class="msg-user">{content}</div>', unsafe_allow_html=True)
+            st.markdown(
+                f'<div class="msg-row user-row">'
+                f'<div class="msg-col user-col">'
+                f'<div class="user-label">Vous</div>'
+                f'<div class="msg-user">{content}</div>'
+                f'</div>'
+                f'<div class="msg-avatar">🧑</div>'
+                f'</div>',
+                unsafe_allow_html=True
+            )
         elif role == "system":
             st.markdown(f'<div class="msg-system">{content}</div>', unsafe_allow_html=True)
 
@@ -456,16 +558,26 @@ def main():
 
     # ── Barre de progression ──────────────────────────────
     phase = st.session_state.phase
+    etape1_classe = "done" if phase == "questions" else "active"
+    etape2_classe = "active" if phase == "questions" else ""
     st.markdown(
         f'<div class="etape-bar">'
-        f'<div class="etape {"done" if phase == "questions" else "active"}"></div>'
-        f'<div class="etape {"active" if phase == "questions" else ""}"></div>'
+        f'<div class="etape-step {etape1_classe}">'
+        f'<div class="etape-dot">{"✓" if phase == "questions" else "1"}</div>'
+        f'<div class="etape-label">Collecte patient</div>'
+        f'</div>'
+        f'<div class="etape-line {"done" if phase == "questions" else ""}"></div>'
+        f'<div class="etape-step {etape2_classe}">'
+        f'<div class="etape-dot">2</div>'
+        f'<div class="etape-label">Conseils médicaments</div>'
+        f'</div>'
         f'</div>',
         unsafe_allow_html=True
     )
 
-    # ── Médicaments exemples — toujours visible ───────────
-    render_medicaments_exemples()
+    # ── Médicaments exemples — masqués une fois la conversation lancée ──
+    if not st.session_state.messages_ui:
+        render_medicaments_exemples()
 
     # ── Zone de chat ──────────────────────────────────────
     render_messages()
