@@ -6,6 +6,7 @@ Style médical professionnel — blanc et bleu.
 
 import json
 import re
+import unicodedata
 import streamlit as st
 from load_or_create_index import load_or_create_index
 from llm_client import get_client
@@ -282,11 +283,37 @@ MEDICAMENTS_EXEMPLES = {
 }
 
 
+def normaliser(texte):
+    texte = unicodedata.normalize("NFKD", texte)
+    texte = texte.encode("ascii", "ignore").decode("ascii")
+    return texte.upper()
+
+
+def construire_index_medicaments(chunks):
+    """Associe à chaque racine de nom de médicament (premier mot du nom,
+    ex. 'DOLIPRANE') la liste des indices de chunks correspondants, pour
+    pouvoir cibler directement un médicament cité dans une question."""
+    index_medicaments = {}
+    for i, c in enumerate(chunks):
+        premier_mot = c["medicament"].split()[0] if c["medicament"].split() else ""
+        racine = re.sub(r"[^A-Z0-9]", "", normaliser(premier_mot))
+        if len(racine) < 4:
+            continue
+        index_medicaments.setdefault(racine, []).append(i)
+    return index_medicaments
+
+
+def detecter_medicaments_cites(question, index_medicaments):
+    mots = re.findall(r"\w+", normaliser(question))
+    return {mot for mot in mots if len(mot) >= 4 and mot in index_medicaments}
+
+
 @st.cache_resource
 def init_system():
     model, index, chunks = load_or_create_index()
     client = get_client()
-    return model, index, chunks, client
+    index_medicaments = construire_index_medicaments(chunks)
+    return model, index, chunks, client, index_medicaments
 
 
 CONTEXT_AGENT1 = Path("context_agent1.txt").read_text(encoding="utf-8")
@@ -328,6 +355,37 @@ def rechercher_chunks(question, model, index, chunks, k=8):
     return resultats
 
 
+def rechercher_chunks_cible(question, model, index, chunks, indices_candidats, k=15):
+    """Recherche sémantique restreinte à un sous-ensemble de chunks (ceux
+    d'un médicament explicitement cité dans la question), pour éviter que
+    la recherche globale ne soit noyée par des médicaments non pertinents
+    qui partagent juste le même vocabulaire de symptômes."""
+    import numpy as np
+    vecteur = model.encode([question], normalize_embeddings=True)
+    vecteur = np.array(vecteur, dtype="float32")[0]
+    candidats = np.array(
+        [index.reconstruct(int(i)) for i in indices_candidats], dtype="float32"
+    )
+    scores = candidats @ vecteur
+    ordre = np.argsort(-scores)[:k]
+    resultats = []
+    for pos in ordre:
+        idx = indices_candidats[pos]
+        c = chunks[idx]
+        resultats.append({
+            "texte": c["texte"],
+            "score": float(scores[pos]),
+            "score_final": float(scores[pos]),
+            "metadata": {
+                "medicament": c["medicament"],
+                "section":    c["section"],
+                "priority":   c["priority"],
+                "code_cis":   c["code_cis"],
+            }
+        })
+    return resultats
+
+
 def rescore_chunks(chunks_results, patient_profile):
     for chunk in chunks_results:
         score    = chunk["score"]
@@ -354,9 +412,20 @@ def appeler_agent1(messages, client):
     return response.choices[0].message.content
 
 
-def appeler_agent2(patient_profile, question, model, index, chunks, client):
-    requete         = f"{question} {patient_profile.get('symptomes', '')}"
-    chunks_trouves  = rechercher_chunks(requete, model, index, chunks)
+def appeler_agent2(patient_profile, question, model, index, chunks, client, index_medicaments):
+    requete = f"{question} {patient_profile.get('symptomes', '')}"
+
+    medicaments_cites = detecter_medicaments_cites(question, index_medicaments)
+    if medicaments_cites:
+        indices_candidats = [
+            i for racine in medicaments_cites for i in index_medicaments[racine]
+        ]
+        chunks_trouves = rechercher_chunks_cible(
+            requete, model, index, chunks, indices_candidats
+        )
+    else:
+        chunks_trouves = rechercher_chunks(requete, model, index, chunks)
+
     chunks_rescores = rescore_chunks(chunks_trouves, patient_profile)
 
     meilleur_score = chunks_rescores[0]["score"] if chunks_rescores else 0.0
@@ -542,7 +611,7 @@ def main():
     init_session()
 
     with st.spinner("Chargement du système..."):
-        model, index, chunks, client = init_system()
+        model, index, chunks, client, index_medicaments = init_system()
 
     render_sidebar()
 
@@ -638,6 +707,7 @@ def main():
                     index=index,
                     chunks=chunks,
                     client=client,
+                    index_medicaments=index_medicaments,
                 )
 
             st.session_state.messages_ui.append({"role": "agent2", "content": reponse})
